@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpendLog</title>
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem('theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="page">
+
+    <div class="top">
+      <h1 class="brand">SpendLog</h1>
+      <button id="theme-btn" aria-label="Switch between light and dark mode">Light</button>
+    </div>
+    <p class="tagline">Total spending.</p>
+
+    <div class="hero">
+      <div>
+        <p id="total">₱0.00</p>
+        <p id="total-note"><strong id="period-label"></strong> · <span id="count"></span></p>
+      </div>
+      <div class="hero-right">
+        <div class="tabs" id="period-tabs">
+          <button data-period="month">This month</button>
+          <button data-period="last">Last month</button>
+          <button data-period="all">All time</button>
+          <button data-period="custom">Custom range</button>
+        </div>
+
+        <div id="custom-range" hidden>
+          <div>
+            <label for="start">Start date</label>
+            <input type="date" id="start">
+          </div>
+          <div>
+            <label for="end">End date</label>
+            <input type="date" id="end">
+          </div>
+          <button id="apply">Apply</button>
+          <button id="clear-dates" class="plain">Clear</button>
+        </div>
+        <p id="filter-error" class="error"></p>
+      </div>
+    </div>
+
+    <div class="heading">
+      <h2>Expense journal</h2>
+      <button id="add-btn">+ Add expense</button>
+    </div>
+    <section id="journal">
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search descriptions..." aria-label="Search descriptions">
+        <select id="category-filter" aria-label="Filter by category">
+          <option value="">All categories</option>
+        </select>
+      </div>
+
+      <table id="journal-table" hidden>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th class="num">Amount</th>
+            <th class="num">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="journal-body"></tbody>
+      </table>
+
+      <div id="journal-empty" class="empty-state" hidden>
+        <p class="empty-title">Nothing here yet.</p>
+        <p id="journal-empty-note" class="muted"></p>
+        <button id="clear-filters">Clear filters</button>
+      </div>
+
+      <div id="journal-pager" class="pager" hidden>
+        <div class="pager-left">
+          <span id="journal-showing"></span>
+          <label>Rows
+            <select id="journal-size">
+              <option>5</option>
+              <option>10</option>
+              <option>20</option>
+            </select>
+          </label>
+        </div>
+        <div class="pages" id="journal-pages"></div>
+      </div>
+    </section>
+
+    <div class="heading">
+      <h2>Reports</h2>
+      <span id="analysis-period" class="muted"></span>
+    </div>
+    <section id="analysis">
+      <div class="analysis-top">
+        <div class="tabs" id="analysis-tabs">
+          <button data-tab="category">Categories</button>
+          <button data-tab="daily">Daily</button>
+          <button data-tab="monthly">Monthly</button>
+        </div>
+        <button id="hide-chart" class="plain">Hide chart</button>
+      </div>
+
+      <div id="analysis-body" class="analysis-body">
+        <div id="chart-col">
+          <h3 id="chart-title"></h3>
+          <div class="chart-box"><canvas id="chart-canvas"></canvas></div>
+          <p id="chart-caption" class="caption"></p>
+        </div>
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th id="report-head"></th>
+                <th class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody id="report-body"></tbody>
+            <tfoot>
+              <tr>
+                <td>Total</td>
+                <td class="num" id="report-total"></td>
+              </tr>
+            </tfoot>
+          </table>
+          <div class="pager">
+            <div class="pager-left">
+              <span id="report-showing"></span>
+              <label>Rows
+                <select id="report-size">
+                  <option>5</option>
+                  <option>10</option>
+                  <option>20</option>
+                </select>
+              </label>
+            </div>
+            <div class="pages">
+              <button id="report-prev" aria-label="Previous page">‹</button>
+              <button id="report-next" aria-label="Next page">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="analysis-empty" class="empty-state" hidden>
+        <p class="empty-title">Nothing here yet.</p>
+        <p id="analysis-empty-note" class="muted"></p>
+      </div>
+    </section>
+
+    <footer>
+      <span>Your expenses are saved in this app's database. Back up to keep a copy.</span>
+      <span>
+        <a href="/api/expenses/export" download>Export JSON</a>
+        <button id="import-btn" class="plain">Import JSON</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </span>
+    </footer>
+  </div>
+
+  <div id="toast" hidden>
+    <span id="toast-text"></span>
+    <button id="undo" class="plain" hidden>Undo</button>
+  </div>
+
+  <dialog id="dialog">
+    <form id="add-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="dialog-title">Add expense</h2>
+        <button type="button" id="close-x" class="plain" aria-label="Close">×</button>
+      </div>
+
+      <div class="field" id="field-amount">
+        <label for="amount">Amount</label>
+        <div class="amount-wrap">
+          <span>₱</span>
+          <input type="number" id="amount" placeholder="0.00" min="0.01" step="0.01">
+        </div>
+        <p class="hint">Minimum amount ₱0.01</p>
+        <p class="field-error" id="amount-error"></p>
+      </div>
+
+      <div class="field" id="field-description">
+        <label for="description">Description</label>
+        <textarea id="description" rows="3" maxlength="100" placeholder="What was it for?"></textarea>
+        <span id="counter" hidden></span>
+        <p class="field-error" id="description-error"></p>
+      </div>
+
+      <div class="field" id="field-category">
+        <label for="category">Category</label>
+        <select id="category">
+          <option>Food</option>
+          <option>Transport</option>
+          <option>School</option>
+          <option>Bills</option>
+          <option>Shopping</option>
+          <option>Other</option>
+        </select>
+        <input type="text" id="custom" placeholder="Enter your category" maxlength="30" hidden>
+        <p class="field-error" id="category-error"></p>
+      </div>
+
+      <div class="field" id="field-date">
+        <label for="date">Date</label>
+        <input type="date" id="date">
+        <p class="field-error" id="date-error"></p>
+      </div>
+
+      <p id="form-error" class="error"></p>
+
+      <div class="actions">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" id="save">Save expense</button>
+      </div>
+      <button type="button" id="save-again" class="wide">Save &amp; add another</button>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog">
+    <h2>Delete expense?</h2>
+    <p id="confirm-text" class="muted"></p>
+    <div class="actions">
+      <button type="button" id="confirm-cancel">Cancel</button>
+      <button type="button" id="confirm-ok" class="danger-btn">Delete</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
