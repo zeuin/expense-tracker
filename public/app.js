@@ -188,22 +188,22 @@ function showPeriodTabs() {
   }
 }
 
-for (const button of document.querySelectorAll("#period-tabs button")) {
-  button.addEventListener("click", function () {
+for (const button of document.querySelectorAll('#period-tabs button')) {
+  button.addEventListener('click', function () {
     period = button.dataset.period;
     showPeriodTabs();
     loadAll();
   });
 }
 
-document.querySelector("#apply").addEventListener("click", function () {
-  period = "custom";
+document.querySelector('#apply').addEventListener('click', function () {
+  period = 'custom';
   showPeriodTabs();
   loadAll();
 });
 
-document.querySelector("#clear-dates").addEventListener("click", function () {
-  period = "all";
+document.querySelector('#clear-dates').addEventListener('click', function () {
+  period = 'all';
   showPeriodTabs();
   loadAll();
 });
@@ -695,32 +695,28 @@ function deleteExpense(e) {
   confirmDialog.showModal();
 }
 
-document
-  .querySelector("#confirm-cancel")
-  .addEventListener("click", function () {
-    confirmDialog.close();
-  });
+document.querySelector("#confirm-cancel").addEventListener("click", function () {
+  confirmDialog.close();
+});
 
 // the popup's Delete button does the real delete
-document
-  .querySelector("#confirm-ok")
-  .addEventListener("click", async function () {
-    confirmDialog.close();
-    const e = deleting;
-    const result = await api("/api/expenses/" + e.id, "DELETE");
-    if (!result.ok) {
-      showToast(result.data.error);
-      return;
-    }
-    showToast("Expense deleted", {
-      amount: (e.amount_cents / 100).toFixed(2),
-      description: e.description,
-      category: e.category,
-      date: e.date,
-    });
-    loadAll();
-    loadCategories();
+document.querySelector("#confirm-ok").addEventListener("click", async function () {
+  confirmDialog.close();
+  const e = deleting;
+  const result = await api("/api/expenses/" + e.id, "DELETE");
+  if (!result.ok) {
+    showToast(result.data.error);
+    return;
+  }
+  showToast("Expense deleted", {
+    amount: (e.amount_cents / 100).toFixed(2),
+    description: e.description,
+    category: e.category,
+    date: e.date,
   });
+  loadAll();
+  loadCategories();
+});
 
 // ===== Export / import =====
 const importFile = document.querySelector("#import-file");

@@ -318,6 +318,11 @@ tfoot td {
   white-space: nowrap;
 }
 
+.desc:hover {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .pill {
   padding: 3px 10px;
   border-radius: 999px;
@@ -380,9 +385,13 @@ tfoot td {
 .pages button {
   min-width: 30px;
   padding: 5px 8px;
-  border: 0;
+  border: 1px solid var(--border);
   background: transparent;
-  color: var(--muted);
+  color: var(--text);
+}
+
+.pages button:disabled {
+  opacity: 0.5;
 }
 
 .pages button.active {
@@ -577,11 +586,28 @@ dialog::backdrop {
   margin-top: 12px;
 }
 
+/* delete confirmation popup */
+#confirm-dialog {
+  width: 340px;
+}
+
+#confirm-dialog p {
+  margin: 8px 0 20px;
+  overflow-wrap: anywhere;
+}
+
+.danger-btn {
+  border-color: var(--error);
+  background: var(--error);
+  color: var(--page);
+}
+
 /* keyboard focus */
 :focus-visible {
   outline: 2px solid var(--chart-strong);
   outline-offset: 2px;
 }
+
 @media (max-width: 600px) {
   .page { padding: 20px 14px; }
   section { padding: 14px; }
