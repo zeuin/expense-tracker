@@ -383,8 +383,9 @@ tfoot td {
 }
 
 .pages button {
-  min-width: 30px;
-  padding: 5px 8px;
+  min-width: 38px;
+  padding: 8px 12px;
+  font-size: 14px;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text);
@@ -589,10 +590,14 @@ dialog::backdrop {
 /* delete confirmation popup */
 #confirm-dialog {
   width: 340px;
+  overflow: hidden;
 }
 
-#confirm-dialog p {
+#confirm-text {
   margin: 8px 0 20px;
+  max-height: 120px;
+  overflow-x: hidden;
+  overflow-y: auto;
   overflow-wrap: anywhere;
 }
 

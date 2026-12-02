@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ExpendLog</title>
   <script>
-    // set the theme before the page paints, so there is no light flash in dark mode
     document.documentElement.dataset.theme = localStorage.getItem('theme') ||
       (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   </script>
@@ -21,7 +20,7 @@
       <h1 class="brand">SpendLog</h1>
       <button id="theme-btn" aria-label="Switch between light and dark mode">Light</button>
     </div>
-    <p class="tagline">Your spending.</p>
+    <p class="tagline">Total spending.</p>
 
     <div class="hero">
       <div>
@@ -154,19 +153,12 @@
       </div>
 
       <div id="analysis-empty" class="empty-state" hidden>
-        <p class="empty-title">A fresh view starts here.</p>
+        <p class="empty-title">Nothing here yet.</p>
         <p id="analysis-empty-note" class="muted"></p>
       </div>
     </section>
 
-    <footer>
-      <span>Your expenses are saved in this app's database. Back up to keep a copy.</span>
-      <span>
-        <a href="/api/expenses/export" download>Export JSON</a>
-        <button id="import-btn" class="plain">Import JSON</button>
-        <input type="file" id="import-file" accept=".json,application/json" hidden>
-      </span>
-    </footer>
+  
   </div>
 
   <div id="toast" hidden>
